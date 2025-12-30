@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICS-C3 Result Analysis - GGC Sahiwal</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 30px rgba(139, 92, 246, 0.3);
+        }
+
+
+        body {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container-wrapper {
+            position: relative;
+            z-index: 2;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .chart-container {
+            transition: transform 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: scale(1.02);
+        }
+
+        table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), rgba(99, 102, 241, 0.1));
+            transform: scale(1.01);
+        }
+
+        .subject-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px) rotate(1deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 768px) {
+            .container-wrapper {
+                padding: 0 1rem;
+            }
+
+            .card {
+                margin-bottom: 1rem;
+            }
+
+
+            /* Make key stats scrollable horizontally on very small screens if needed, otherwise stack nicely */
+            .grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            /* Adjust chart height for mobile */
+            .chart-container div {
+                height: 250px !important;
+            }
+        }
+
+        /* Staggered Animations */
+        .stagger-1 {
+            animation-delay: 100ms;
+        }
+
+        .stagger-2 {
+            animation-delay: 200ms;
+        }
+
+        .stagger-3 {
+            animation-delay: 300ms;
+        }
+
+        .stagger-4 {
+            animation-delay: 400ms;
+        }
+
+        .stagger-5 {
+            animation-delay: 500ms;
+        }
+
+        .stagger-6 {
+            animation-delay: 600ms;
+        }
+
+        /* Floating Background Shapes */
+
+        /* Table Scroll Hint */
+        .table-container {
+            position: relative;
+        }
+
+        .table-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 20px;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.8));
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .table-container::after {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-0 md:p-8 text-gray-800 antialiased overflow-x-hidden">
+
+    <div class="max-w-7xl mx-auto container-wrapper py-6 md:py-0">
+        <!-- Header -->
+        <div class="glass-effect rounded-2xl shadow-2xl p-6 md:p-8 mb-6 md:mb-8 fade-in relative overflow-hidden"
+            style="box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 40px rgba(139, 92, 246, 0.2);">
+            <div class="relative z-10 text-center">
+                <div class="flex items-center justify-center gap-3 mb-2">
+                    <img src="logo.png" alt="College Logo"
+                        class="w-12 h-12 md:w-16 md:h-16 drop-shadow-lg filter hover:brightness-110 transition-all duration-300">
+                    <h1 class="text-xl xs:text-base sm:text-xl md:text-3xl lg:text-4xl font-extrabold tracking-tight text-center leading-tight"
+                        style="background: linear-gradient(135deg, #6366f1, #8b5cf6, #d946ef); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                        GOVT. GRADUATE COLLEGE, SAHIWAL
+                    </h1>
+                </div>
+                <h2 class="text-lg md:text-2xl font-bold mb-2"
+                    style="background: linear-gradient(90deg, #8b5cf6, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                    ICS 1st Year Section C3
+                </h2>
+                <div
+                    class="inline-block px-4 py-1 rounded-full glass-effect text-sm md:text-base font-medium text-gray-700 border border-purple-200 shadow-sm">
+                    December Test 2025 - Result Analysis
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Statistics -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-1 md:gap-4 mb-8">
+            <div class="card stat-card rounded-xl shadow-lg p-4 md:p-6 text-white fade-in stagger-1"
+                style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                <p class="text-xs md:text-sm opacity-90 mb-1">Total Students</p>
+                <p class="text-2xl md:text-3xl font-bold" id="totalStudents">73</p>
+            </div>
+            <div class="card stat-card rounded-xl shadow-lg p-4 md:p-6 text-white fade-in stagger-2"
+                style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <p class="text-xs md:text-sm opacity-90 mb-1">Appeared</p>
+                <p class="text-2xl md:text-3xl font-bold" id="appeared">63</p>
+            </div>
+            <div class="card stat-card rounded-xl shadow-lg p-4 md:p-6 text-white fade-in stagger-3"
+                style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);">
+                <p class="text-xs md:text-sm opacity-90 mb-1">Absent</p>
+                <p class="text-2xl md:text-3xl font-bold" id="absent">10</p>
+            </div>
+            <div class="card stat-card rounded-xl shadow-lg p-4 md:p-6 text-white fade-in stagger-4"
+                style="background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);">
+                <p class="text-xs md:text-sm opacity-90 mb-1">Passed</p>
+                <p class="text-2xl md:text-3xl font-bold" id="passed">21</p>
+            </div>
+            <div class="card stat-card rounded-xl shadow-lg p-4 md:p-6 text-white fade-in stagger-5"
+                style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+                <p class="text-xs md:text-sm opacity-90 mb-1">Failed</p>
+                <p class="text-2xl md:text-3xl font-bold" id="failed">42</p>
+            </div>
+            <div class="card stat-card rounded-xl shadow-lg p-4 md:p-6 text-white fade-in stagger-6"
+                style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                <p class="text-xs md:text-sm opacity-90 mb-1">Pass Rate</p>
+                <p class="text-2xl md:text-3xl font-bold" id="passRate">33.3%</p>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Grade Distribution -->
+            <div class="bg-white rounded-2xl shadow-2xl p-6 fade-in chart-container" style="animation-delay: 0.7s">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="text-3xl mr-2">📊</span>
+                    Grade Distribution
+                </h3>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="gradeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pass/Fail Pie -->
+            <div class="bg-white rounded-2xl shadow-2xl p-6 fade-in chart-container" style="animation-delay: 0.8s">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="text-3xl mr-2">🎯</span>
+                    Pass vs Fail Analysis
+                </h3>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="passFailChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Subject Performance -->
+            <div class="bg-white rounded-2xl shadow-2xl p-6 fade-in chart-container" style="animation-delay: 0.9s">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="text-3xl mr-2">📚</span>
+                    Subject-wise Average
+                </h3>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="subjectChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Performance Distribution -->
+            <div class="bg-white rounded-2xl shadow-2xl p-6 fade-in chart-container" style="animation-delay: 1s">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="text-3xl mr-2">📈</span>
+                    Performance Distribution
+                </h3>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Performers -->
+        <!-- Top Performers -->
+        <div class="bg-white rounded-2xl shadow-2xl p-4 md:p-8 fade-in table-container" style="animation-delay: 1.1s">
+            <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <span class="text-3xl mr-2">🏆</span>
+                Top 10 Performers
+            </h3>
+            <div class="overflow-x-auto pb-2">
+                <table class="w-full text-xs md:text-sm lg:text-base">
+                    <thead>
+                        <tr class="text-white" style="background: linear-gradient(to right, #8b5cf6, #6366f1);">
+                            <th class="px-2 py-2 md:px-4 md:py-3 text-left rounded-tl-lg">Rank</th>
+                            <th class="px-2 py-2 md:px-4 md:py-3 text-left">Roll No</th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right"><span class="md:hidden">Eng</span><span
+                                    class="hidden md:inline">English</span></th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">Urdu</th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">Isl</th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">THQ</th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right">Math</th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right"><span class="md:hidden">Comp</span><span
+                                    class="hidden md:inline">Computer</span></th>
+                            <th class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">Other</th>
+                            <th class="px-2 py-2 md:px-4 md:py-3 text-right">Total</th>
+                            <th class="px-2 py-2 md:px-4 md:py-3 text-right rounded-tr-lg">%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topPerformersTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="text-center mt-4 mb-8">
+            <button id="toggleTableBtn"
+                class="px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-purple-300">
+                Show All Results
+            </button>
+        </div>
+
+        <!-- Subject Statistics -->
+        <div class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 mt-8 fade-in" style="animation-delay: 1.2s">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <span class="text-3xl mr-2">📋</span>
+                Detailed Subject Statistics
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="subjectStats">
+            </div>
+        </div>
+        <footer class="text-center py-4 fade-in" style="animation-delay: 1.5s">
+            <p class="text-gray-900 font-bold text-xl tracking-wide">Created by <span
+                    class="text-cyan-200 hover:text-cyan-300 transition-colors cursor-pointer">Abdul Rafey</span></p>
+        </footer>
+    </div>
+
+    <script>
+        const data = [
+            { rollNo: 405, english: 79, urdu: 69, islamic: 24, thq: 43, math: 41, computer: 50, other: 33, total: 339, percentage: 60.54 },
+            { rollNo: 411, english: 59, urdu: 62, islamic: 43, thq: 45, math: 47, computer: 53, other: 35, total: 344, percentage: 59.83 },
+            { rollNo: 417, english: 69, urdu: 55, islamic: 41, thq: 42, math: 53, computer: 63, other: 30, total: 353, percentage: 63.04 },
+            { rollNo: 423, english: 71, urdu: 64, islamic: 42, thq: null, math: 74, computer: 56, other: 65, total: 372, percentage: 66.43 },
+            { rollNo: 429, english: 54, urdu: 57, islamic: 24, thq: 40, math: 10, computer: null, other: 28, total: 213, percentage: 38.04 },
+            { rollNo: 435, english: 45, urdu: 65, islamic: 34, thq: 41, math: 10, computer: 47, other: null, total: 242, percentage: 42.09 },
+            { rollNo: 447, english: 50, urdu: 53, islamic: 41, thq: 42, math: 45, computer: 60, other: 52, total: 343, percentage: 61.25 },
+            { rollNo: 453, english: 44, urdu: 72, islamic: 33, thq: 44, math: 21, computer: 17, other: 38, total: 269, percentage: 46.78 },
+            { rollNo: 459, english: 64, urdu: 75, islamic: 35, thq: 44, math: 52, computer: 47, other: 28, total: 345, percentage: 61.61 },
+            { rollNo: 465, english: 37, urdu: 73, islamic: 38, thq: 42, math: 29, computer: 14, other: null, total: 233, percentage: 40.52 },
+            { rollNo: 471, english: 54, urdu: 80, islamic: 23, thq: 40, math: 20, computer: null, other: null, total: 217, percentage: 32.88 },
+            { rollNo: 483, english: null, urdu: 81, islamic: 33, thq: 42, math: 20, computer: 35, other: null, total: 211, percentage: 37.67 },
+            { rollNo: 489, english: 23, urdu: null, islamic: 23, thq: 43, math: 20, computer: 27, other: 5, total: 141, percentage: 25.18 },
+            { rollNo: 495, english: 59, urdu: 51, islamic: 25, thq: 43, math: null, computer: 22, other: 23, total: 223, percentage: 39.82 },
+            { rollNo: 501, english: 42, urdu: 73, islamic: 41, thq: 42, math: 40, computer: 53, other: 35, total: 326, percentage: 56.70 },
+            { rollNo: 507, english: 53, urdu: 81, islamic: 28, thq: null, math: null, computer: 36, other: null, total: 198, percentage: 35.36 },
+            { rollNo: 513, english: 57, urdu: 73, islamic: 31, thq: 45, math: 19, computer: 37, other: 17, total: 279, percentage: 49.82 },
+            { rollNo: 519, english: null, urdu: 46, islamic: 19, thq: null, math: null, computer: null, other: 13, total: 78, percentage: 13.93 },
+            { rollNo: 525, english: 54, urdu: 84, islamic: 29, thq: 44, math: 30, computer: 46, other: 23, total: 310, percentage: 55.36 },
+            { rollNo: 531, english: 65, urdu: 73, islamic: 40, thq: 46, math: 48, computer: 60, other: 59, total: 391, percentage: 69.82 },
+            { rollNo: 543, english: 50, urdu: 69, islamic: 28, thq: 47, math: null, computer: 24, other: 21, total: 239, percentage: 41.57 },
+            { rollNo: 549, english: 53, urdu: 74, islamic: null, thq: null, math: 26, computer: 40, other: 25, total: 218, percentage: 38.93 },
+            { rollNo: 555, english: 47, urdu: 74, islamic: 44, thq: 48, math: 24, computer: 48, other: 16, total: 301, percentage: 53.75 },
+            { rollNo: 561, english: 70, urdu: 49, islamic: 27, thq: 47, math: 23, computer: 39, other: 28, total: 283, percentage: 50.54 },
+            { rollNo: 567, english: 72, urdu: 63, islamic: 40, thq: 44, math: 35, computer: 57, other: null, total: 311, percentage: 55.54 },
+            { rollNo: 573, english: 36, urdu: 42, islamic: 17, thq: null, math: 25, computer: 19, other: 15, total: 154, percentage: 26.78 },
+            { rollNo: 579, english: null, urdu: 53, islamic: 33, thq: 43, math: 20, computer: 22, other: null, total: 171, percentage: 29.74 },
+            { rollNo: 585, english: 70, urdu: 72, islamic: 45, thq: 42, math: 51, computer: 63, other: 58, total: 401, percentage: 71.61 },
+            { rollNo: 591, english: 72, urdu: 66, islamic: 32, thq: 41, math: 33, computer: 54, other: 36, total: 334, percentage: 59.64 },
+            { rollNo: 597, english: 66, urdu: 54, islamic: 26, thq: 40, math: 12, computer: 47, other: null, total: 245, percentage: 42.61 },
+            { rollNo: 609, english: 50, urdu: 63, islamic: 26, thq: 42, math: 8, computer: 20, other: null, total: 209, percentage: 37.32 },
+            { rollNo: 615, english: 40, urdu: 50, islamic: null, thq: null, math: 10, computer: 23, other: 22, total: 145, percentage: 25.89 },
+            { rollNo: 633, english: 70, urdu: 69, islamic: 41, thq: 42, math: 17, computer: 34, other: 24, total: 297, percentage: 53.04 },
+            { rollNo: 639, english: 29, urdu: 63, islamic: 25, thq: 40, math: 14, computer: 32, other: null, total: 203, percentage: 35.30 },
+            { rollNo: 645, english: 61, urdu: 62, islamic: 26, thq: null, math: 27, computer: 36, other: 40, total: 252, percentage: 45.00 },
+            { rollNo: 651, english: 57, urdu: 55, islamic: 38, thq: 41, math: 24, computer: 54, other: 62, total: 331, percentage: 59.10 },
+            { rollNo: 657, english: 53, urdu: 56, islamic: 20, thq: 42, math: 20, computer: 26, other: 25, total: 242, percentage: 43.21 },
+            { rollNo: 669, english: 72, urdu: 56, islamic: 30, thq: 44, math: 43, computer: 43, other: 31, total: 319, percentage: 56.96 },
+            { rollNo: 675, english: 51, urdu: 81, islamic: 42, thq: 43, math: 27, computer: 34, other: 52, total: 330, percentage: 57.39 },
+            { rollNo: 681, english: null, urdu: 69, islamic: 29, thq: 43, math: 10, computer: 33, other: 19, total: 203, percentage: 36.25 },
+            { rollNo: 687, english: 45, urdu: 67, islamic: 20, thq: 44, math: 30, computer: 25, other: null, total: 231, percentage: 41.25 },
+            { rollNo: 693, english: 60, urdu: 74, islamic: 38, thq: 43, math: 24, computer: 48, other: 35, total: 322, percentage: 56.00 },
+            { rollNo: 699, english: 41, urdu: 64, islamic: 29, thq: 42, math: 50, computer: 56, other: 45, total: 327, percentage: 58.39 },
+            { rollNo: 705, english: 21, urdu: 60, islamic: 23, thq: 42, math: 24, computer: 32, other: 19, total: 221, percentage: 38.43 },
+            { rollNo: 711, english: 53, urdu: 63, islamic: 30, thq: 44, math: 58, computer: 36, other: 59, total: 343, percentage: 59.65 },
+            { rollNo: 717, english: 26, urdu: 73, islamic: 31, thq: 43, math: 17, computer: 22, other: 14, total: 226, percentage: 39.30 },
+            { rollNo: 723, english: 35, urdu: 71, islamic: 22, thq: 42, math: 23, computer: 18, other: 24, total: 235, percentage: 40.87 },
+            { rollNo: 729, english: 67, urdu: 69, islamic: 34, thq: 34, math: 43, computer: 65, other: 60, total: 372, percentage: 66.43 },
+            { rollNo: 735, english: 62, urdu: 74, islamic: 30, thq: 44, math: null, computer: null, other: null, total: 210, percentage: 37.50 },
+            { rollNo: 747, english: 49, urdu: 59, islamic: 39, thq: 43, math: 24, computer: 52, other: 17, total: 283, percentage: 49.22 },
+            { rollNo: 753, english: 50, urdu: 65, islamic: 37, thq: 44, math: 25, computer: 45, other: 20, total: 286, percentage: 51.07 },
+            { rollNo: 759, english: 16, urdu: 53, islamic: 17, thq: 41, math: 19, computer: 15, other: 65, total: 226, percentage: 40.36 },
+            { rollNo: 765, english: 45, urdu: 47, islamic: 24, thq: 42, math: 22, computer: 34, other: 17, total: 231, percentage: 41.25 },
+            { rollNo: 777, english: 45, urdu: 63, islamic: 26, thq: 42, math: 15, computer: 38, other: 20, total: 249, percentage: 43.30 },
+            { rollNo: 783, english: 85, urdu: 68, islamic: 46, thq: 43, math: 67, computer: 69, other: 44, total: 422, percentage: 75.36 },
+            { rollNo: 789, english: 43, urdu: 49, islamic: 24, thq: 45, math: 14, computer: 25, other: 25, total: 225, percentage: 40.18 },
+            { rollNo: 1035, english: 28, urdu: 56, islamic: 25, thq: 45, math: 10, computer: 8, other: null, total: 172, percentage: 29.91 },
+            { rollNo: 1059, english: 68, urdu: null, islamic: 38, thq: 44, math: 31, computer: 39, other: 39, total: 259, percentage: 46.25 },
+            { rollNo: 1065, english: 40, urdu: 53, islamic: 23, thq: 23, math: 18, computer: 31, other: 37, total: 225, percentage: 40.18 },
+            { rollNo: 1113, english: 10, urdu: 43, islamic: 28, thq: 46, math: 8, computer: 19, other: 17, total: 171, percentage: 30.54 },
+            { rollNo: 1125, english: 25, urdu: null, islamic: 26, thq: 43, math: null, computer: null, other: 9, total: 103, percentage: 18.39 },
+            { rollNo: 1245, english: 49, urdu: 69, islamic: 32, thq: 44, math: 18, computer: 40, other: 33, total: 285, percentage: 49.57 },
+            { rollNo: 1269, english: 26, urdu: 48, islamic: 26, thq: 45, math: null, computer: null, other: null, total: 145, percentage: 25.89 }
+        ];
+
+        const appeared = data.filter(s => s.total > 0);
+        const passed = appeared.filter(s => s.percentage >= 50);
+        const failed = appeared.filter(s => s.percentage < 50);
+
+        // Calculate subject averages
+        const calcAvg = (subject) => {
+            const valid = appeared.filter(s => s[subject] !== null);
+            return valid.length ? (valid.reduce((sum, s) => sum + s[subject], 0) / valid.length).toFixed(1) : 0;
+        };
+
+        // Grade Distribution Chart
+        const gradeData = {
+            'A+ (80-100%)': appeared.filter(s => s.percentage >= 80).length,
+            'A (70-79%)': appeared.filter(s => s.percentage >= 70 && s.percentage < 80).length,
+            'B (60-69%)': appeared.filter(s => s.percentage >= 60 && s.percentage < 70).length,
+            'C (50-59%)': appeared.filter(s => s.percentage >= 50 && s.percentage < 60).length,
+            'Fail (<50%)': appeared.filter(s => s.percentage < 50).length
+        };
+
+        new Chart(document.getElementById('gradeChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(gradeData),
+                datasets: [{
+                    label: 'Number of Students',
+                    data: Object.values(gradeData),
+                    backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#f97316', '#ef4444'],
+                    borderColor: ['#059669', '#2563eb', '#d97706', '#ea580c', '#dc2626'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 5 } }
+                }
+            }
+        });
+
+        // Pass/Fail Pie Chart
+        new Chart(document.getElementById('passFailChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Passed', 'Failed'],
+                datasets: [{
+                    data: [passed.length, failed.length],
+                    backgroundColor: ['#14b8a6', '#f43f5e'],
+                    borderColor: ['#0d9488', '#e11d48'],
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Subject Performance Chart
+        const subjects = ['English', 'Urdu', 'Islamic', 'THQ', 'Math', 'Computer', 'Other'];
+        const subjectKeys = ['english', 'urdu', 'islamic', 'thq', 'math', 'computer', 'other'];
+        const subjectAvgs = subjectKeys.map(calcAvg);
+
+        new Chart(document.getElementById('subjectChart'), {
+            type: 'bar',
+            data: {
+                labels: subjects,
+                datasets: [{
+                    label: 'Average Marks',
+                    data: subjectAvgs,
+                    backgroundColor: ['#3b82f6', '#10b981', '#14b8a6', '#06b6d4', '#8b5cf6', '#6366f1', '#ec4899'],
+                    borderColor: ['#2563eb', '#059669', '#0d9488', '#0891b2', '#7c3aed', '#4f46e5', '#db2777'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+
+        // Performance Distribution
+        const ranges = ['0-20%', '21-40%', '41-60%', '61-80%', '81-100%'];
+        const rangeCounts = [
+            appeared.filter(s => s.percentage <= 20).length,
+            appeared.filter(s => s.percentage > 20 && s.percentage <= 40).length,
+            appeared.filter(s => s.percentage > 40 && s.percentage <= 60).length,
+            appeared.filter(s => s.percentage > 60 && s.percentage <= 80).length,
+            appeared.filter(s => s.percentage > 80).length
+        ];
+
+        new Chart(document.getElementById('performanceChart'), {
+            type: 'line',
+            data: {
+                labels: ranges,
+                datasets: [{
+                    label: 'Students',
+                    data: rangeCounts,
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#8b5cf6',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Performers Table Logic
+        const allPerformers = [...appeared].sort((a, b) => b.percentage - a.percentage);
+        const tableBody = document.getElementById('topPerformersTable');
+        const toggleBtn = document.getElementById('toggleTableBtn');
+        let isExpanded = false;
+
+        const renderTable = (limit) => {
+            tableBody.innerHTML = '';
+            const dataToShow = limit ? allPerformers.slice(0, limit) : allPerformers;
+
+            dataToShow.forEach((student, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                const row = `
+                    <tr class="border-b hover:bg-purple-50 transition-colors fade-in" style="animation-delay: ${index * 0.05}s">
+                        <td class="px-2 py-2 md:px-4 md:py-3 font-bold text-purple-600">#${index + 1} ${medal}</td>
+                        <td class="px-2 py-2 md:px-4 md:py-3 font-semibold">${student.rollNo}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right">${student.english || '-'}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">${student.urdu || '-'}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">${student.islamic || '-'}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">${student.thq || '-'}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right">${student.math || '-'}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right">${student.computer || '-'}</td>
+                        <td class="px-1 py-2 md:px-4 md:py-3 text-right hidden lg:table-cell">${student.other || '-'}</td>
+                        <td class="px-2 py-2 md:px-4 md:py-3 text-right font-bold">${student.total}</td>
+                        <td class="px-2 py-2 md:px-4 md:py-3 text-right font-bold text-green-600">${student.percentage.toFixed(1)}%</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        };
+
+        // Initial render (Top 10)
+        renderTable(10);
+
+        toggleBtn.addEventListener('click', () => {
+            isExpanded = !isExpanded;
+            if (isExpanded) {
+                renderTable(null); // Show all
+                toggleBtn.textContent = 'Show Less';
+                toggleBtn.classList.add('from-red-500', 'to-pink-600');
+                toggleBtn.classList.remove('from-purple-600', 'to-indigo-600');
+            } else {
+                renderTable(10); // Show top 10
+                toggleBtn.textContent = 'Show All Results';
+                toggleBtn.classList.remove('from-red-500', 'to-pink-600');
+                toggleBtn.classList.add('from-purple-600', 'to-indigo-600');
+                // Scroll back to table top
+                document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+
+        // Subject Statistics Cards
+        const subjectStatsDiv = document.getElementById('subjectStats');
+        const subjectInfo = [
+            { name: 'English', key: 'english', max: 100, icon: '📖', bgGradient: 'linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%)', borderColor: '#3b82f6', textColor: '#1e40af' },
+            { name: 'Urdu', key: 'urdu', max: 100, icon: '✍️', bgGradient: 'linear-gradient(135deg, #d1fae5 0%, #6ee7b7 100%)', borderColor: '#10b981', textColor: '#065f46' },
+            { name: 'Islamic Studies', key: 'islamic', max: 50, icon: '☪️', bgGradient: 'linear-gradient(135deg, #ccfbf1 0%, #5eead4 100%)', borderColor: '#14b8a6', textColor: '#134e4a' },
+            { name: 'THQ', key: 'thq', max: 50, icon: '📜', bgGradient: 'linear-gradient(135deg, #cffafe 0%, #67e8f9 100%)', borderColor: '#06b6d4', textColor: '#164e63' },
+            { name: 'Mathematics', key: 'math', max: 100, icon: '🔢', bgGradient: 'linear-gradient(135deg, #e9d5ff 0%, #c084fc 100%)', borderColor: '#8b5cf6', textColor: '#6b21a8' },
+            { name: 'Computer', key: 'computer', max: 75, icon: '💻', bgGradient: 'linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 100%)', borderColor: '#6366f1', textColor: '#3730a3' },
+            { name: 'Other Subject', key: 'other', max: 100, icon: '📚', bgGradient: 'linear-gradient(135deg, #fce7f3 0%, #f9a8d4 100%)', borderColor: '#ec4899', textColor: '#9f1239' }
+        ];
+
+        subjectInfo.forEach((subject, index) => {
+            const avg = calcAvg(subject.key);
+            const percentage = ((avg / subject.max) * 100).toFixed(1);
+            const delay = (1.2 + (index * 0.1)).toFixed(1); // Staggered delay for subject cards
+            const card = `
+                <div class="p-6 rounded-xl shadow-lg border-2 subject-card fade-in" style="background: ${subject.bgGradient}; border-color: ${subject.borderColor}; animation-delay: ${delay}s">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="text-3xl">${subject.icon}</div>
+                        <div class="text-xs font-bold px-2 py-1 rounded bg-white bg-opacity-50 text-gray-600">Max: ${subject.max}</div>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-1 text-lg">${subject.name}</h4>
+                    <p class="text-3xl font-bold mb-1" style="color: ${subject.textColor};">${avg}</p>
+                    <div class="w-full bg-white bg-opacity-40 rounded-full h-2 mt-2">
+                        <div class="h-2 rounded-full" style="width: ${percentage}%; background-color: ${subject.textColor}"></div>
+                    </div>
+                    <p class="text-xs font-semibold text-gray-600 mt-2 text-right">${percentage}% avg</p>
+                </div>
+            `;
+            subjectStatsDiv.innerHTML += card;
+        });
+    </script>
+</body>
+
+</html>
